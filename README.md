@@ -2,6 +2,9 @@
 
 Demo interactiva de **movilidad estilo DiDi / Uber con pago CoDi® integrado** vía **pey** a **$0.00 de comisión**.
 
+- **Demo en vivo:** https://viajeya.onrender.com
+- **Video Demo (YouTube):** https://youtu.be/XxqDrvcPOpo
+
 > **Por qué nace:** En aplicaciones de movilidad, las comisiones de tarjeta (3.5%–4%) reducen el margen de cada viaje y el efectivo genera problemas de cambio y seguridad. ViajeYa integra CoDi® Push y QR directo al finalizar el viaje para que el conductor reciba el 100% de su tarifa al instante.
 
 ## Flujo de arquitectura
