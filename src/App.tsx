@@ -505,8 +505,8 @@ export default function App() {
                         <span className="text-[11px] font-semibold text-[#57534E]">
                           ¿Agregar propina para el conductor?
                         </span>
-                        <div className="mt-1.5 grid grid-cols-3 gap-2">
-                          {[0, 10, 20].map((tip) => (
+                        <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                          {[0, 10, 15, 20].map((tip) => (
                             <button
                               key={tip}
                               type="button"
@@ -520,6 +520,17 @@ export default function App() {
                               {tip === 0 ? 'Sin extra' : `+$${tip}`}
                             </button>
                           ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[11px] text-emerald-950">
+                        <div className="flex justify-between">
+                          <span>Tarifa + propina</span>
+                          <strong>{fmt(currentRide.fareMxn + tipMxn)} MXN</strong>
+                        </div>
+                        <div className="flex justify-between text-emerald-800">
+                          <span>Comisión CoDi® (conductor 100%)</span>
+                          <strong>$0.00 MXN</strong>
                         </div>
                       </div>
 
@@ -624,6 +635,26 @@ export default function App() {
                             </button>
                           ))}
                         </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(
+                            `Recibo ViajeYa (${currentRide.routeLabel}): $${currentRide.chargedAmountMxn.toFixed(2)} MXN pagados con CoDi® ($0 comisión) · Folio ${currentRide.code}`
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-xl border border-emerald-200 bg-emerald-50 py-2 text-xs font-bold text-emerald-900"
+                        >
+                          WhatsApp
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => window.print()}
+                          className="cursor-pointer rounded-xl border border-[#E6E5E0] bg-white py-2 text-xs font-bold text-[#111315]"
+                        >
+                          Imprimir recibo
+                        </button>
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
