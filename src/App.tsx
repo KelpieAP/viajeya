@@ -247,6 +247,16 @@ export default function App() {
             </button>
 
             <a
+              href="https://youtu.be/XxqDrvcPOpo"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E5E0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111315] hover:bg-[#EAE8E1]"
+            >
+              <span>▶</span>
+              Video Demo
+            </a>
+
+            <a
               href={GITHUB_REPO_URL}
               target="_blank"
               rel="noreferrer"
@@ -284,6 +294,16 @@ export default function App() {
             <HelpCircle className="h-3.5 w-3.5 text-[#059669]" />
             Cómo funciona
           </button>
+        </div>
+
+        {/* Quick-start 3-step bar */}
+        <div className="mb-6 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#E6E5E0] bg-white/90 px-4 py-2.5 text-xs font-medium text-[#57534E] shadow-2xs">
+          <span className="font-bold text-[#111315]">Cómo probar en 3 pasos:</span>
+          <span className="rounded-full bg-[#EAE8E1]/60 px-3 py-1">1. Elige ruta y pide tu viaje</span>
+          <span className="text-[#A8A29E]">→</span>
+          <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-800">2. Paga con CoDi® ($0.01 Demo)</span>
+          <span className="text-[#A8A29E]">→</span>
+          <span className="rounded-full bg-[#EAE8E1]/60 px-3 py-1">3. 100% acreditado al conductor al instante</span>
         </div>
 
         {view === 'passenger' ? (
