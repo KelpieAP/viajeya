@@ -780,7 +780,7 @@ export default function App() {
           <div className="space-y-1">
             <p className="font-medium text-[#111315]">
               Proyecto desarrollado para el <strong>Hackatón México 2026</strong> · Creado por{' '}
-              <strong>Kelpie Alcalá</strong> con asistencia de <strong>Antigravity</strong>.
+              <strong>Kelpie Alcalá</strong>.
             </p>
             <p className="text-[11px]">
               <strong>ViajeYa</strong> integra pagos CoDi® mediante el API de pey. No es un producto
