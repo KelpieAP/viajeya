@@ -2,15 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   CarFront,
   CheckCircle2,
-  Code2,
-  HelpCircle,
   MapPin,
   Navigation,
   QrCode,
   RefreshCw,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Star,
   Wallet,
   Zap,
@@ -19,6 +16,8 @@ import type { DriverSummary, RideCategory, RideRecord, RoutePreset } from '../sh
 import { LegalModal } from './components/LegalModals';
 import { ProjectStorySection } from './components/ProjectStorySection';
 import { LiveEngineShowcase } from './components/LiveEngineShowcase';
+import { CompactMenu } from './components/CompactMenu';
+import { RevealSection } from './components/RevealSection';
 
 const GITHUB_REPO_URL = 'https://github.com/KelpieAP/viajeya';
 
@@ -36,14 +35,12 @@ export default function App() {
   const [driver, setDriver] = useState<DriverSummary | null>(null);
   const [rides, setRides] = useState<RideRecord[]>([]);
 
-  // Booking state
   const [selectedRouteId, setSelectedRouteId] = useState('roma-aicm');
   const [category, setCategory] = useState<RideCategory>('comfort');
   const [payMethod, setPayMethod] = useState<'qr' | 'push'>('qr');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [tipMxn, setTipMxn] = useState(0);
 
-  // Active ride state
   const [currentRide, setCurrentRide] = useState<RideRecord | null>(null);
   const [rideProgress, setRideProgress] = useState(18);
   const [loading, setLoading] = useState(false);
@@ -75,7 +72,6 @@ export default function App() {
     loadBootstrap();
   }, [loadBootstrap]);
 
-  // Animate car along SVG route when ride is in progress
   useEffect(() => {
     if (!currentRide || currentRide.status !== 'in_ride') return;
     setRideProgress(15);
@@ -85,7 +81,6 @@ export default function App() {
     return () => clearInterval(id);
   }, [currentRide?.id, currentRide?.status]);
 
-  // Poll payment confirmation when waiting for CoDi payment
   useEffect(() => {
     if (!currentRide || currentRide.status !== 'paying') return;
     const id = setInterval(async () => {
@@ -124,6 +119,7 @@ export default function App() {
       if (!res.ok) throw new Error(data.error || 'No se pudo pedir el viaje');
       setCurrentRide(data.ride);
       setTipMxn(0);
+      document.getElementById('pasajero-stage')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error inesperado');
     } finally {
@@ -183,8 +179,7 @@ export default function App() {
     if (data.ride) setCurrentRide(data.ride);
   };
 
-  // Interpolate car coordinates along curved route (viewBox 0 0 320 150)
-  const carProgress = currentRide ? (currentRide.status === 'in_ride' ? rideProgress : 100) : 12;
+  const carProgress = currentRide ? (currentRide.status === 'in_ride' ? rideProgress : 100) : 20;
   const t = carProgress / 100;
   const carX = 42 + (272 - 42) * t;
   const carY = 108 - 64 * Math.sin(t * Math.PI * 0.65) - 34 * t;
@@ -193,645 +188,657 @@ export default function App() {
   const cardFeeExample = Number((baseFare * 0.036 + 3).toFixed(2));
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#111315]">
-      {/* Minimal Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#E6E5E0] bg-[#F7F7F5]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#111315] text-emerald-400">
-              <CarFront className="h-5 w-5" />
+    <div className="min-h-screen bg-[#F4F7FA] text-[#0F172A]">
+      {/* Full-Bleed Urban Mobility Map Hero */}
+      <section className="relative overflow-hidden border-b border-[#D8E2EE] bg-[#E6EEF7]">
+        {/* Full-width SVG City Map Canvas */}
+        <svg
+          viewBox="0 0 1360 640"
+          preserveAspectRatio="xMidYMid slice"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <rect width="1360" height="640" fill="#E6EEF7" />
+          <g stroke="#FFFFFF" strokeWidth="14" fill="none" opacity="0.9">
+            <path d="M-40 160 L1400 110" />
+            <path d="M-40 340 L1400 280" />
+            <path d="M-40 530 L1400 470" />
+            <path d="M220 -20 L180 680" />
+            <path d="M540 -20 L590 680" />
+            <path d="M880 -20 L840 680" />
+            <path d="M1180 -20 L1220 680" />
+          </g>
+          <rect x="640" y="140" width="170" height="105" rx="14" fill="#D5EAD9" />
+          <rect x="920" y="310" width="210" height="125" rx="14" fill="#D5EAD9" />
+          <path
+            d="M620 445 C 700 410, 760 270, 895 240 C 985 220, 1085 195, 1175 170"
+            stroke="#0284C7"
+            strokeWidth="8"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M620 445 C 700 410, 760 270, 895 240 C 985 220, 1085 195, 1175 170"
+            stroke="#38BDF8"
+            strokeWidth="3.5"
+            fill="none"
+            className="route-flow-dash"
+          />
+          <circle cx="620" cy="445" r="18" fill="#0284C7" opacity="0.25" className="beacon-ping" />
+          <circle cx="620" cy="445" r="11" fill="#0F172A" stroke="#FFFFFF" strokeWidth="4" />
+          <circle cx="1175" cy="170" r="18" fill="#10B981" opacity="0.25" className="beacon-ping" />
+          <circle cx="1175" cy="170" r="12" fill="#10B981" stroke="#FFFFFF" strokeWidth="4" />
+          <rect x="845" y="205" width="132" height="32" rx="16" fill="#0F172A" />
+          <text
+            x="911"
+            y="225"
+            fill="#FFFFFF"
+            fontSize="12"
+            fontWeight="700"
+            textAnchor="middle"
+            fontFamily="Inter, sans-serif"
+          >
+            {activeRoute ? `${activeRoute.distanceKm} km · CoDi®` : '22 min · 11.4 km'}
+          </text>
+        </svg>
+
+        {/* Floating Pill Top Bar */}
+        <header className="relative z-20 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-10">
+          <div className="flex items-center gap-3 rounded-full border border-[#DCE5F0] bg-white/92 px-4 py-2 shadow-sm backdrop-blur-md">
+            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0F172A] text-sky-400">
+              <CarFront className="h-4 w-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight">ViajeYa</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                  CoDi® · $0 comisión
-                </span>
-              </div>
-              <p className="text-[11px] text-[#57534E]">Movilidad integrada con pey ({peyMode})</p>
-            </div>
+            <span className="font-display text-lg font-bold tracking-tight">ViajeYa</span>
+            <span className="hidden text-xs text-slate-500 sm:inline">· CDMX Movilidad CoDi®</span>
           </div>
 
-          <div className="inline-flex rounded-2xl border border-[#E6E5E0] bg-[#EAE8E1] p-1">
+          <div className="flex items-center gap-2 rounded-full border border-[#DCE5F0] bg-white/92 p-1.5 shadow-sm backdrop-blur-md">
             <button
               type="button"
               onClick={() => switchView('passenger')}
-              className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                view === 'passenger' ? 'bg-white text-[#111315] shadow-xs' : 'text-[#57534E]'
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                view === 'passenger' ? 'bg-[#0284C7] text-white' : 'text-slate-600 hover:text-[#0F172A]'
               }`}
             >
-              App Pasajero
+              Ruta en vivo
             </button>
             <button
               type="button"
               onClick={() => switchView('driver')}
-              className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                view === 'driver' ? 'bg-white text-[#111315] shadow-xs' : 'text-[#57534E]'
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                view === 'driver' ? 'bg-[#0284C7] text-white' : 'text-slate-600 hover:text-[#0F172A]'
               }`}
             >
-              Vista Conductor
+              Conductor 100%
             </button>
+            <CompactMenu
+              isDemoPesoMode={demoMode}
+              onToggleDemoPeso={() => setDemoMode((d) => !d)}
+              peyMode={peyMode}
+              videoUrl="https://youtu.be/XxqDrvcPOpo"
+              githubRepoUrl={GITHUB_REPO_URL}
+              onOpenHowTo={() => setLegalModal('howto')}
+              onOpenCode={() => setLegalModal('code')}
+              onOpenPrivacy={() => setLegalModal('privacy')}
+            />
           </div>
+        </header>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setDemoMode((d) => !d)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                demoMode
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                  : 'border-[#E6E5E0] bg-white text-[#57534E]'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5 text-[#059669]" />
-              Demo $0.01: {demoMode ? 'ON' : 'OFF'}
-            </button>
-
-            <a
-              href="https://youtu.be/XxqDrvcPOpo"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E6E5E0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111315] hover:bg-[#EAE8E1]"
-            >
-              <span>▶</span>
-              Video Demo
-            </a>
-
-            <a
-              href={GITHUB_REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-3.5 py-1.5 text-xs font-semibold text-emerald-400 hover:bg-zinc-800"
-            >
-              <Code2 className="h-3.5 w-3.5" />
-              Código
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        {/* Hero */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#E6E5E0] bg-white px-3 py-1 text-[11px] font-semibold text-[#57534E]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Hackatón México 2026 · Proyecto participante
+        {/* Floating Ride Picker Card on Left + Unit Badge on Bottom Right */}
+        <div className="relative z-10 mx-auto max-w-7xl px-5 pt-4 pb-12 sm:px-10 lg:pb-16">
+          <div className="max-w-md rounded-[28px] border border-[#DCE5F0] bg-white/96 p-7 shadow-2xl backdrop-blur-md">
+            <div className="text-[11px] font-extrabold tracking-wider text-[#0284C7] uppercase">
+              Viaje con liquidación inmediata
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#111315] sm:text-4xl">
-              Pide un viaje y págalo con CoDi® al llegar.
+            <h1 className="font-display mt-2 text-3xl leading-[1.05] font-bold text-[#0F172A] sm:text-4xl">
+              Paga tu viaje con CoDi®, sin efectivo ni comisiones.
             </h1>
-            <p className="mt-1.5 max-w-xl text-sm text-[#57534E]">
-              Demo interactiva tipo DiDi/Uber donde el pasajero paga en 1 clic con{' '}
-              <strong>pey</strong> y el conductor recibe el 100% de la tarifa al instante.
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+              El pasajero escanea en el celular al llegar y el conductor recibe el 100% neto en su
+              cuenta SPEI al instante.
             </p>
+
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-[#0F172A]">
+                  ● {activeRoute?.origin || 'Roma Norte'}
+                </span>
+                <span className="text-slate-400">Origen</span>
+              </div>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="font-semibold text-[#0F172A]">
+                  ■ {activeRoute?.destination || 'AICM Terminal 1'}
+                </span>
+                <strong className="font-mono text-[#0284C7]">
+                  {demoMode ? '$0.01 Demo' : `$${baseFare.toFixed(2)}`}
+                </strong>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleRequestRide}
+                className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0284C7] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0369A1] disabled:opacity-60"
+              >
+                <Navigation className="h-4 w-4" />
+                {currentRide ? 'Generar nuevo viaje' : 'Generar cobro CoDi® del viaje →'}
+              </button>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setLegalModal('howto')}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E6E5E0] bg-white px-3.5 py-2 text-xs font-semibold text-[#111315] hover:bg-[#EAE8E1]"
-          >
-            <HelpCircle className="h-3.5 w-3.5 text-[#059669]" />
-            Cómo funciona
-          </button>
+          <div className="mt-6 inline-flex items-center gap-2.5 rounded-2xl bg-[#0F172A] px-4 py-2.5 text-xs text-white shadow-xl lg:absolute lg:right-10 lg:bottom-10 lg:mt-0">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="font-semibold text-sky-300">UNIDADES ACTIVAS:</span>
+            <span>Nissan Versa · Placa A-842-CDX · ★ 4.96</span>
+          </div>
         </div>
+      </section>
 
-        {/* Quick-start 3-step bar */}
-        <div className="mb-6 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#E6E5E0] bg-white/90 px-4 py-2.5 text-xs font-medium text-[#57534E] shadow-2xs">
-          <span className="font-bold text-[#111315]">Cómo probar en 3 pasos:</span>
-          <span className="rounded-full bg-[#EAE8E1]/60 px-3 py-1">1. Elige ruta y pide tu viaje</span>
-          <span className="text-[#A8A29E]">→</span>
-          <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-800">2. Paga con CoDi® ($0.01 Demo)</span>
-          <span className="text-[#A8A29E]">→</span>
-          <span className="rounded-full bg-[#EAE8E1]/60 px-3 py-1">3. 100% acreditado al conductor al instante</span>
-        </div>
-
+      {/* Scroll Stage: Interactive Passenger Phone + Driver Wallet */}
+      <main id="pasajero-stage" className="mx-auto max-w-7xl px-5 py-12 sm:px-10">
         {view === 'passenger' ? (
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            {/* LEFT 6 COLS: REALISTIC INTERACTIVE SMARTPHONE MOCKUP */}
-            <div className="flex justify-center lg:col-span-6">
-              <div className="w-full max-w-[390px] overflow-hidden rounded-[40px] border-[7px] border-[#111315] bg-white shadow-2xl">
-                {/* Phone Notch / Status Bar */}
-                <div className="flex items-center justify-between bg-[#111315] px-6 py-2 text-[10px] font-semibold text-white">
-                  <span>9:41</span>
-                  <div className="h-3.5 w-20 rounded-full bg-zinc-800" />
-                  <span>5G · CoDi®</span>
-                </div>
+          <RevealSection>
+            <div className="grid items-start gap-10 lg:grid-cols-12">
+              {/* Passenger Smartphone Mockup */}
+              <div className="flex justify-center lg:col-span-5">
+                <div className="w-full max-w-[375px] overflow-hidden rounded-[42px] border-[8px] border-[#0F172A] bg-white shadow-2xl">
+                  <div className="flex items-center justify-between bg-[#0F172A] px-6 py-2 text-[10px] font-semibold text-white">
+                    <span>9:41</span>
+                    <div className="h-3.5 w-20 rounded-full bg-slate-800" />
+                    <span>5G · CoDi®</span>
+                  </div>
 
-                {/* Animated SVG City Map */}
-                <div className="relative bg-[#EFF4F1] border-b border-[#E6E5E0]">
-                  <svg viewBox="0 0 320 150" className="h-40 w-full">
-                    {/* City Streets */}
-                    <rect x="0" y="0" width="320" height="150" fill="#EFF4F1" />
-                    <path
-                      d="M0 35 H320 M0 75 H320 M0 115 H320 M55 0 V150 M125 0 V150 M200 0 V150 M270 0 V150"
-                      stroke="#DFEAE4"
-                      strokeWidth="3"
-                    />
-                    <rect x="135" y="42" width="55" height="26" rx="6" fill="#DCEEE3" />
-                    <rect x="65" y="82" width="50" height="26" rx="6" fill="#DCEEE3" />
-
-                    {/* Route Curve */}
-                    <path
-                      d="M42 108 Q 145 20 272 44"
-                      fill="none"
-                      stroke="#111315"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      strokeDasharray="6 5"
-                    />
-
-                    {/* Origin Pin */}
-                    <circle cx="42" cy="108" r="7" fill="#10B981" />
-                    <circle cx="42" cy="108" r="3" fill="#FFFFFF" />
-
-                    {/* Destination Pin */}
-                    <circle cx="272" cy="44" r="8" fill="#111315" />
-                    <circle cx="272" cy="44" r="3.5" fill="#10B981" />
-
-                    {/* Moving Car Marker */}
-                    <g transform={`translate(${carX - 12}, ${carY - 10})`}>
-                      <rect width="24" height="16" rx="6" fill="#111315" />
-                      <circle cx="6" cy="15" r="2.5" fill="#10B981" />
-                      <circle cx="18" cy="15" r="2.5" fill="#10B981" />
-                      <rect x="5" y="3" width="14" height="5" rx="2" fill="#34D399" />
-                    </g>
-                  </svg>
-
-                  {currentRide && (
-                    <div className="absolute top-2.5 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#111315] shadow-xs">
-                      {currentRide.status === 'in_ride'
-                        ? `En camino · ${Math.round(rideProgress)}%`
-                        : currentRide.status === 'paying'
-                          ? 'Llegaste a tu destino'
-                          : 'Viaje liquidado ✓'}
-                    </div>
-                  )}
-                </div>
-
-                {/* Phone Bottom Interactive Sheet */}
-                <div className="p-5">
-                  {!currentRide ? (
-                    /* STAGE 1: BOOK RIDE */
-                    <div className="space-y-4">
-                      <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
-                          1. Selecciona tu ruta
-                        </label>
-                        <select
-                          value={selectedRouteId}
-                          onChange={(e) => setSelectedRouteId(e.target.value)}
-                          className="mt-1.5 w-full rounded-2xl border border-[#E6E5E0] bg-[#F7F7F5] px-3.5 py-2.5 text-xs font-semibold"
-                        >
-                          {routes.map((r) => (
-                            <option key={r.id} value={r.id}>
-                              {r.origin} → {r.destination} ({r.distanceKm} km)
-                            </option>
-                          ))}
-                        </select>
+                  {/* Mini Animated Route inside Phone */}
+                  <div className="relative border-b border-slate-200 bg-[#EFF6FB]">
+                    <svg viewBox="0 0 320 140" className="h-36 w-full">
+                      <rect x="0" y="0" width="320" height="140" fill="#EFF6FB" />
+                      <path
+                        d="M0 35 H320 M0 75 H320 M0 110 H320 M55 0 V140 M125 0 V140 M200 0 V140 M270 0 V140"
+                        stroke="#FFFFFF"
+                        strokeWidth="3"
+                      />
+                      <path
+                        d="M42 108 Q 145 20 272 44"
+                        fill="none"
+                        stroke="#0284C7"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        className="route-flow-dash"
+                      />
+                      <circle cx="42" cy="108" r="7" fill="#0F172A" />
+                      <circle cx="272" cy="44" r="7" fill="#10B981" />
+                      <g transform={`translate(${carX - 12}, ${carY - 10})`}>
+                        <rect width="24" height="16" rx="6" fill="#0F172A" />
+                        <rect x="5" y="3" width="14" height="5" rx="2" fill="#38BDF8" />
+                      </g>
+                    </svg>
+                    {currentRide && (
+                      <div className="absolute top-2.5 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#0F172A] shadow-xs">
+                        {currentRide.status === 'in_ride'
+                          ? `En camino · ${Math.round(rideProgress)}%`
+                          : currentRide.status === 'paying'
+                            ? 'Llegaste a tu destino'
+                            : 'Viaje liquidado ✓'}
                       </div>
+                    )}
+                  </div>
 
-                      <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
-                          2. Elige vehículo
-                        </label>
-                        <div className="mt-1.5 grid grid-cols-3 gap-2">
-                          {(['express', 'comfort', 'xl'] as RideCategory[]).map((cat) => {
-                            const price = activeRoute ? activeRoute.basePrices[cat] : 135;
-                            const active = category === cat;
-                            return (
-                              <button
-                                key={cat}
-                                type="button"
-                                onClick={() => setCategory(cat)}
-                                className={`cursor-pointer rounded-2xl border p-2.5 text-center transition ${
-                                  active
-                                    ? 'border-[#111315] bg-[#111315] text-white'
-                                    : 'border-[#E6E5E0] bg-[#F7F7F5] text-[#111315]'
-                                }`}
-                              >
-                                <div className="text-[11px] font-bold capitalize">{cat}</div>
-                                <div className="mt-0.5 font-mono text-xs font-extrabold">
-                                  ${demoMode ? '0.01' : price}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="text-[11px] font-bold uppercase tracking-wider text-[#57534E]">
-                          3. Pagarás con CoDi® ($0 comisión)
-                        </label>
-                        <div className="mt-1.5 grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setPayMethod('qr')}
-                            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold ${
-                              payMethod === 'qr'
-                                ? 'border-[#059669] bg-emerald-50 text-emerald-900'
-                                : 'border-[#E6E5E0] bg-white text-[#57534E]'
-                            }`}
-                          >
-                            <QrCode className="h-3.5 w-3.5" />
-                            QR CoDi®
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPayMethod('push')}
-                            className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold ${
-                              payMethod === 'push'
-                                ? 'border-[#059669] bg-emerald-50 text-emerald-900'
-                                : 'border-[#E6E5E0] bg-white text-[#57534E]'
-                            }`}
-                          >
-                            <Smartphone className="h-3.5 w-3.5" />
-                            CoDi® Push
-                          </button>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={handleRequestRide}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#111315] py-3.5 text-sm font-bold text-emerald-400 hover:bg-zinc-800 disabled:opacity-60"
-                      >
-                        <Navigation className="h-4 w-4" />
-                        Pedir ViajeYa · {demoMode ? '$0.01 Demo' : `$${baseFare} MXN`}
-                      </button>
-                    </div>
-                  ) : currentRide.status === 'in_ride' ? (
-                    /* STAGE 2: IN RIDE */
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between rounded-2xl border border-[#E6E5E0] bg-[#F7F7F5] p-3.5">
+                  <div className="p-5">
+                    {!currentRide ? (
+                      <div className="space-y-4">
                         <div>
-                          <div className="text-xs font-bold text-[#111315]">
-                            {currentRide.driverName} · {currentRide.driverRating}★
-                          </div>
-                          <div className="text-[11px] text-[#57534E]">
-                            {currentRide.carLabel} · Placas {currentRide.plate}
+                          <label className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                            1. Selecciona tu ruta
+                          </label>
+                          <select
+                            value={selectedRouteId}
+                            onChange={(e) => setSelectedRouteId(e.target.value)}
+                            className="mt-1.5 w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold"
+                          >
+                            {routes.map((r) => (
+                              <option key={r.id} value={r.id}>
+                                {r.origin} → {r.destination} ({r.distanceKm} km)
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                            2. Elige vehículo
+                          </label>
+                          <div className="mt-1.5 grid grid-cols-3 gap-2">
+                            {(['express', 'comfort', 'xl'] as RideCategory[]).map((cat) => {
+                              const price = activeRoute ? activeRoute.basePrices[cat] : 135;
+                              const active = category === cat;
+                              return (
+                                <button
+                                  key={cat}
+                                  type="button"
+                                  onClick={() => setCategory(cat)}
+                                  className={`cursor-pointer rounded-2xl border p-2.5 text-center transition ${
+                                    active
+                                      ? 'border-[#0284C7] bg-[#0284C7] text-white'
+                                      : 'border-slate-200 bg-slate-50 text-[#0F172A]'
+                                  }`}
+                                >
+                                  <div className="text-[11px] font-bold capitalize">{cat}</div>
+                                  <div className="mt-0.5 font-mono text-xs font-extrabold">
+                                    ${demoMode ? '0.01' : price}
+                                  </div>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
-                        <span className="rounded-lg bg-[#111315] px-2 py-1 font-mono text-[11px] font-bold text-emerald-400">
-                          {currentRide.code}
-                        </span>
-                      </div>
 
-                      <div className="text-xs text-[#57534E]">
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5 text-[#059669]" />
-                          <span className="truncate font-medium text-[#111315]">
+                        <div>
+                          <label className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                            3. Método CoDi® ($0 comisión)
+                          </label>
+                          <div className="mt-1.5 grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setPayMethod('qr')}
+                              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold ${
+                                payMethod === 'qr'
+                                  ? 'border-[#0284C7] bg-sky-50 text-[#0369A1]'
+                                  : 'border-slate-200 bg-white text-slate-600'
+                              }`}
+                            >
+                              <QrCode className="h-3.5 w-3.5" />
+                              QR CoDi®
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPayMethod('push')}
+                              className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-bold ${
+                                payMethod === 'push'
+                                  ? 'border-[#0284C7] bg-sky-50 text-[#0369A1]'
+                                  : 'border-slate-200 bg-white text-slate-600'
+                              }`}
+                            >
+                              <Smartphone className="h-3.5 w-3.5" />
+                              CoDi® Push
+                            </button>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={handleRequestRide}
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0F172A] py-3.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+                        >
+                          <Navigation className="h-4 w-4 text-sky-400" />
+                          Pedir ViajeYa · {demoMode ? '$0.01 Demo' : `$${baseFare} MXN`}
+                        </button>
+                      </div>
+                    ) : currentRide.status === 'in_ride' ? (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                          <div>
+                            <div className="text-xs font-bold">
+                              {currentRide.driverName} · {currentRide.driverRating}★
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {currentRide.carLabel} · Placas {currentRide.plate}
+                            </div>
+                          </div>
+                          <span className="rounded-lg bg-[#0F172A] px-2 py-1 font-mono text-[11px] font-bold text-sky-300">
+                            {currentRide.code}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                          <MapPin className="h-3.5 w-3.5 text-[#0284C7]" />
+                          <span className="truncate font-medium text-[#0F172A]">
                             {currentRide.destination}
                           </span>
                         </div>
-                      </div>
 
-                      {payMethod === 'push' && (
-                        <input
-                          type="tel"
-                          maxLength={10}
-                          value={phoneNumber}
-                          onChange={(e) =>
-                            setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))
-                          }
-                          placeholder="Tu celular CoDi® (10 dígitos)"
-                          className="w-full rounded-xl border border-[#E6E5E0] bg-[#F7F7F5] px-3 py-2 font-mono text-xs"
-                        />
-                      )}
+                        {payMethod === 'push' && (
+                          <input
+                            type="tel"
+                            maxLength={10}
+                            value={phoneNumber}
+                            onChange={(e) =>
+                              setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))
+                            }
+                            placeholder="Tu celular CoDi® (10 dígitos)"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs"
+                          />
+                        )}
 
-                      <div>
-                        <span className="text-[11px] font-semibold text-[#57534E]">
-                          ¿Agregar propina para el conductor?
-                        </span>
-                        <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-                          {[0, 10, 15, 20].map((tip) => (
-                            <button
-                              key={tip}
-                              type="button"
-                              onClick={() => setTipMxn(tip)}
-                              className={`cursor-pointer rounded-xl border py-1.5 text-xs font-bold ${
-                                tipMxn === tip
-                                  ? 'border-[#111315] bg-[#111315] text-white'
-                                  : 'border-[#E6E5E0] bg-white text-[#57534E]'
-                              }`}
-                            >
-                              {tip === 0 ? 'Sin extra' : `+$${tip}`}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[11px] text-emerald-950">
-                        <div className="flex justify-between">
-                          <span>Tarifa + propina</span>
-                          <strong>{fmt(currentRide.fareMxn + tipMxn)} MXN</strong>
-                        </div>
-                        <div className="flex justify-between text-emerald-800">
-                          <span>Comisión CoDi® (conductor 100%)</span>
-                          <strong>$0.00 MXN</strong>
-                        </div>
-                      </div>
-
-                      {error && (
-                        <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                          {error}
-                        </div>
-                      )}
-
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => handleArriveAndCharge()}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#059669] py-3.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
-                      >
-                        <Zap className="h-4 w-4" />
-                        Llegar a destino y cobrar con CoDi®
-                      </button>
-                    </div>
-                  ) : currentRide.status === 'paying' ? (
-                    /* STAGE 3: PAY WITH CODI */
-                    <div className="space-y-4 text-center">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-[#111315]">Total del viaje</span>
-                        <span className="rounded-full bg-emerald-100 px-3 py-0.5 font-mono font-bold text-emerald-900">
-                          {fmt(currentRide.chargedAmountMxn)} MXN
-                        </span>
-                      </div>
-
-                      {currentRide.paymentMethod === 'qr' && currentRide.qrDataUrl ? (
                         <div>
-                          <div className="inline-block rounded-2xl border-2 border-[#111315] bg-white p-2.5">
-                            <img
-                              src={currentRide.qrDataUrl}
-                              alt="QR CoDi ViajeYa"
-                              className="h-44 w-44"
-                            />
-                          </div>
-                          <p className="mt-2 text-xs font-semibold text-[#111315]">
-                            Escanea desde tu app bancaria con CoDi®
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="rounded-2xl border border-[#E6E5E0] bg-[#F7F7F5] p-5">
-                          <Smartphone className="mx-auto h-8 w-8 text-[#059669]" />
-                          <p className="mt-2 text-xs font-bold text-[#111315]">
-                            CoDi® Push enviado al {currentRide.phoneMasked}
-                          </p>
-                          <p className="mt-1 text-[11px] text-[#57534E]">
-                            Aprueba el cobro en tu notificación bancaria.
-                          </p>
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#059669]">
-                        <RefreshCw className="h-3 w-3 animate-spin" />
-                        Esperando confirmación vía pey...
-                      </div>
-
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={handleSimulatePay}
-                        className="w-full cursor-pointer rounded-xl border border-[#E6E5E0] bg-[#F7F7F5] py-2 text-xs font-semibold text-[#111315] hover:bg-[#EAE8E1]"
-                      >
-                        Simular pago aprobado (vista rápida)
-                      </button>
-                    </div>
-                  ) : (
-                    /* STAGE 4: PAID + RATING */
-                    <div className="space-y-4 text-center">
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                        <CheckCircle2 className="h-7 w-7" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-[#111315]">¡Viaje pagado con CoDi®!</h3>
-                        <p className="mt-0.5 text-xs text-[#57534E]">
-                          Confirmado ({currentRide.paidVia || 'webhook'}) · Comisión:{' '}
-                          <strong className="text-[#059669]">$0.00 MXN</strong>
-                        </p>
-                      </div>
-
-                      <div className="rounded-2xl border border-[#E6E5E0] bg-[#F7F7F5] p-3">
-                        <p className="text-[11px] font-semibold text-[#57534E]">
-                          Califica a {currentRide.driverName}
-                        </p>
-                        <div className="mt-1.5 flex justify-center gap-1.5">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <button
-                              key={s}
-                              type="button"
-                              onClick={() => handleRate(s)}
-                              className="cursor-pointer p-1"
-                            >
-                              <Star
-                                className={`h-5 w-5 ${
-                                  (currentRide.rating ?? 0) >= s
-                                    ? 'fill-amber-400 text-amber-400'
-                                    : 'text-slate-300'
+                          <span className="text-[11px] font-semibold text-slate-500">
+                            ¿Agregar propina para el conductor?
+                          </span>
+                          <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                            {[0, 10, 15, 20].map((tip) => (
+                              <button
+                                key={tip}
+                                type="button"
+                                onClick={() => setTipMxn(tip)}
+                                className={`cursor-pointer rounded-xl border py-1.5 text-xs font-bold ${
+                                  tipMxn === tip
+                                    ? 'border-[#0284C7] bg-[#0284C7] text-white'
+                                    : 'border-slate-200 bg-white text-slate-600'
                                 }`}
-                              />
-                            </button>
-                          ))}
+                              >
+                                {tip === 0 ? 'Sin extra' : `+$${tip}`}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-[11px] text-[#0F172A]">
+                          <div className="flex justify-between">
+                            <span>Tarifa + propina</span>
+                            <strong>{fmt(currentRide.fareMxn + tipMxn)} MXN</strong>
+                          </div>
+                          <div className="flex justify-between text-[#0369A1]">
+                            <span>Comisión CoDi® (conductor 100%)</span>
+                            <strong>$0.00 MXN</strong>
+                          </div>
+                        </div>
+
+                        {error && (
+                          <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                            {error}
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => handleArriveAndCharge()}
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0284C7] py-3.5 text-xs font-bold text-white hover:bg-[#0369A1] disabled:opacity-60"
+                        >
+                          <Zap className="h-4 w-4" />
+                          Llegar a destino y cobrar con CoDi®
+                        </button>
+                      </div>
+                    ) : currentRide.status === 'paying' ? (
+                      <div className="space-y-4 text-center">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold">Total del viaje</span>
+                          <span className="rounded-full bg-sky-100 px-3 py-0.5 font-mono font-bold text-[#0369A1]">
+                            {fmt(currentRide.chargedAmountMxn)} MXN
+                          </span>
+                        </div>
+
+                        {currentRide.paymentMethod === 'qr' && currentRide.qrDataUrl ? (
+                          <div>
+                            <div className="inline-block rounded-2xl border-2 border-[#0F172A] bg-white p-2.5">
+                              <img src={currentRide.qrDataUrl} alt="QR CoDi ViajeYa" className="h-44 w-44" />
+                            </div>
+                            <p className="mt-2 text-xs font-semibold">
+                              Escanea desde tu app bancaria con CoDi®
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                            <Smartphone className="mx-auto h-8 w-8 text-[#0284C7]" />
+                            <p className="mt-2 text-xs font-bold">
+                              CoDi® Push enviado al {currentRide.phoneMasked}
+                            </p>
+                            <p className="mt-1 text-[11px] text-slate-500">
+                              Aprueba el cobro en tu notificación bancaria.
+                            </p>
+                          </div>
+                        )}
+
+                        <div className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#0284C7]">
+                          <RefreshCw className="h-3 w-3 animate-spin" />
+                          Esperando confirmación vía pey...
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={handleSimulatePay}
+                          className="w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-semibold hover:bg-slate-100"
+                        >
+                          Simular pago aprobado (vista rápida)
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-4 text-center">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+                          <CheckCircle2 className="h-7 w-7" />
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-bold">¡Viaje pagado con CoDi®!</h3>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            Confirmado ({currentRide.paidVia || 'webhook'}) · Comisión:{' '}
+                            <strong className="text-emerald-700">$0.00 MXN</strong>
+                          </p>
+                        </div>
+
+                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                          <p className="text-[11px] font-semibold text-slate-500">
+                            Califica a {currentRide.driverName}
+                          </p>
+                          <div className="mt-1.5 flex justify-center gap-1.5">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <button
+                                key={s}
+                                type="button"
+                                onClick={() => handleRate(s)}
+                                className="cursor-pointer p-1"
+                              >
+                                <Star
+                                  className={`h-5 w-5 ${
+                                    (currentRide.rating ?? 0) >= s
+                                      ? 'fill-amber-400 text-amber-400'
+                                      : 'text-slate-300'
+                                  }`}
+                                />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <a
+                            href={`https://wa.me/?text=${encodeURIComponent(
+                              `Recibo ViajeYa (${currentRide.routeLabel}): $${currentRide.chargedAmountMxn.toFixed(2)} MXN pagados con CoDi® ($0 comisión) · Folio ${currentRide.code}`
+                            )}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="rounded-xl border border-emerald-200 bg-emerald-50 py-2 text-xs font-bold text-emerald-900"
+                          >
+                            WhatsApp
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => window.print()}
+                            className="cursor-pointer rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold"
+                          >
+                            Imprimir recibo
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => switchView('driver')}
+                            className="cursor-pointer rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold"
+                          >
+                            Ver en Conductor
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCurrentRide(null)}
+                            className="cursor-pointer rounded-xl bg-[#0284C7] py-2.5 text-xs font-bold text-white"
+                          >
+                            Nuevo viaje
+                          </button>
                         </div>
                       </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <a
-                          href={`https://wa.me/?text=${encodeURIComponent(
-                            `Recibo ViajeYa (${currentRide.routeLabel}): $${currentRide.chargedAmountMxn.toFixed(2)} MXN pagados con CoDi® ($0 comisión) · Folio ${currentRide.code}`
-                          )}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="rounded-xl border border-emerald-200 bg-emerald-50 py-2 text-xs font-bold text-emerald-900"
-                        >
-                          WhatsApp
-                        </a>
-                        <button
-                          type="button"
-                          onClick={() => window.print()}
-                          className="cursor-pointer rounded-xl border border-[#E6E5E0] bg-white py-2 text-xs font-bold text-[#111315]"
-                        >
-                          Imprimir recibo
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => switchView('driver')}
-                          className="cursor-pointer rounded-xl border border-[#E6E5E0] bg-white py-2.5 text-xs font-bold text-[#111315]"
-                        >
-                          Ver en Conductor
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setCurrentRide(null)}
-                          className="cursor-pointer rounded-xl bg-[#111315] py-2.5 text-xs font-bold text-emerald-400"
-                        >
-                          Nuevo viaje
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* RIGHT 6 COLS: CALM SUMMARY & VALUE COMPARISON */}
-            <div className="space-y-5 lg:col-span-6">
-              <div className="rounded-3xl border border-[#E6E5E0] bg-white p-6 shadow-2xs">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669]">
-                  Comparativa por viaje
-                </span>
-                <h2 className="mt-1 text-xl font-bold text-[#111315]">
-                  ¿Qué gana la plataforma de movilidad con CoDi®?
-                </h2>
-
-                <div className="mt-4 space-y-3 text-xs">
-                  <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-                    <div>
-                      <p className="font-bold text-[#111315]">Pagando con CoDi® vía pey</p>
-                      <p className="text-[#57534E]">Acreditación directa sin tarjeta</p>
-                    </div>
-                    <div className="text-right font-mono">
-                      <span className="block text-base font-extrabold text-[#059669]">
-                        $0.00 comisión
-                      </span>
-                      <span className="text-[11px] text-emerald-800">
-                        Total: {fmt(displayedTotal)} MXN
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-2xl border border-[#E6E5E0] bg-[#F7F7F5] p-4">
-                    <div>
-                      <p className="font-bold text-[#111315]">Tarjeta bancaria tradicional</p>
-                      <p className="text-[#57534E]">~3.6% + $3.00 MXN por viaje</p>
-                    </div>
-                    <div className="text-right font-mono">
-                      <span className="block text-base font-bold text-rose-600">
-                        -${cardFeeExample.toFixed(2)} MXN
-                      </span>
-                      <span className="text-[11px] text-[#57534E]">merma por transacción</span>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-[#E6E5E0] bg-white p-6 shadow-2xs">
-                <h3 className="text-sm font-bold text-[#111315]">Cómo probarlo en 20 segundos</h3>
-                <ol className="mt-3 space-y-2 text-xs text-[#57534E]">
-                  <li>
-                    <strong>1.</strong> Elige una ruta dentro del teléfono y presiona{' '}
-                    <strong>Pedir ViajeYa</strong>.
-                  </li>
-                  <li>
-                    <strong>2.</strong> Toca <strong>Llegar a destino y cobrar con CoDi®</strong>{' '}
-                    para generar el cobro real en <code className="font-mono">api.pey.mx</code>.
-                  </li>
-                  <li>
-                    <strong>3.</strong> Escanea el QR desde tu banco o usa{' '}
-                    <strong>Simular pago aprobado</strong> y revisa el depósito en{' '}
-                    <strong>Vista Conductor</strong>.
-                  </li>
-                </ol>
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* DRIVER WALLET VIEW (/conductor) */
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <div className="rounded-2xl border border-[#E6E5E0] bg-white p-5 shadow-2xs">
-                <div className="flex items-center gap-1.5 text-xs text-[#57534E]">
-                  <Wallet className="h-4 w-4 text-[#059669]" />
-                  Ganado hoy (100% tuyo)
-                </div>
-                <div className="mt-1.5 text-2xl font-extrabold text-[#111315]">
-                  {fmt(driver?.earningsTodayMxn ?? 0)}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 shadow-2xs">
-                <div className="flex items-center gap-1.5 text-xs text-emerald-800">
-                  <ShieldCheck className="h-4 w-4 text-[#059669]" />
-                  Comisiones ahorradas
-                </div>
-                <div className="mt-1.5 text-2xl font-extrabold text-[#059669]">
-                  {fmt(driver?.commissionSavedMxn ?? 0)}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[#E6E5E0] bg-white p-5 shadow-2xs">
-                <div className="text-xs text-[#57534E]">Viajes cobrados CoDi®</div>
-                <div className="mt-1.5 text-2xl font-extrabold text-[#111315]">
-                  {driver?.tripsToday ?? 0}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-[#E6E5E0] bg-white p-5 shadow-2xs">
-                <div className="text-xs text-[#57534E]">Calificación</div>
-                <div className="mt-1.5 text-2xl font-extrabold text-[#111315]">
-                  {driver?.rating ?? 4.9} ★
-                </div>
-              </div>
-            </div>
-
-            <div className="overflow-hidden rounded-3xl border border-[#E6E5E0] bg-white shadow-2xs">
-              <div className="border-b border-[#E6E5E0] px-6 py-4">
-                <h2 className="text-sm font-bold text-[#111315]">
-                  Historial de cobros de {driver?.driverName || 'Carlos Mendoza'}
-                </h2>
-              </div>
-              <div className="divide-y divide-[#F2EFE9]">
-                {rides.map((r) => (
-                  <div
-                    key={r.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
-                  >
+              {/* Right 7 Cols: Driver Wallet Snapshot + Fare Comparison */}
+              <div className="space-y-6 lg:col-span-7">
+                <div className="rounded-3xl border border-[#DCE5F0] bg-white p-7 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#111315]">{r.code}</span>
-                        <span className="text-xs font-semibold text-[#111315]">
-                          {r.origin} → {r.destination}
+                      <span className="text-[11px] font-extrabold tracking-wider text-emerald-700 uppercase">
+                        Billetera del conductor
+                      </span>
+                      <h2 className="font-display mt-1 text-3xl font-bold">
+                        100% acreditado en tu CLABE
+                      </h2>
+                    </div>
+                    <span className="rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
+                      ● SPEI Instantáneo
+                    </span>
+                  </div>
+
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                      <div className="text-xs text-slate-500">Ingresos de hoy</div>
+                      <div className="mt-1 text-3xl font-extrabold">
+                        {fmt(driver?.earningsTodayMxn ?? 1840)}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                      <div className="text-xs text-emerald-800">Comisiones ahorradas</div>
+                      <div className="mt-1 text-3xl font-extrabold text-emerald-700">
+                        +{fmt(driver?.commissionSavedMxn ?? 460)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="rounded-3xl border border-[#DCE5F0] bg-white p-7 shadow-sm">
+                  <span className="text-[11px] font-bold tracking-wider text-[#0284C7] uppercase">
+                    Comparativa por viaje
+                  </span>
+                  <div className="mt-4 space-y-3 text-xs">
+                    <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+                      <div>
+                        <p className="font-bold">Pagando con CoDi® vía pey</p>
+                        <p className="text-slate-600">Acreditación directa sin tarjeta</p>
+                      </div>
+                      <div className="text-right font-mono">
+                        <span className="block text-base font-extrabold text-emerald-700">
+                          $0.00 comisión
+                        </span>
+                        <span className="text-[11px] text-emerald-800">
+                          Total: {fmt(displayedTotal)} MXN
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#57534E]">
-                        {r.categoryLabel} · Método CoDi® {r.paymentMethod.toUpperCase()}
-                      </p>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-sm font-bold text-[#111315]">
-                        {fmt(r.totalFareMxn)} MXN
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          r.status === 'paid'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-800'
-                        }`}
-                      >
-                        {r.status === 'paid' ? 'Depositado ✓' : 'En proceso'}
-                      </span>
+
+                    <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                      <div>
+                        <p className="font-bold">Tarjeta bancaria tradicional</p>
+                        <p className="text-slate-500">~3.6% + $3.00 MXN por viaje</p>
+                      </div>
+                      <div className="text-right font-mono">
+                        <span className="block text-base font-bold text-rose-600">
+                          -${cardFeeExample.toFixed(2)} MXN
+                        </span>
+                        <span className="text-[11px] text-slate-500">merma por transacción</span>
+                      </div>
                     </div>
                   </div>
-                ))}
+                </div>
               </div>
             </div>
-          </div>
+          </RevealSection>
+        ) : (
+          <RevealSection>
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div className="rounded-2xl border border-[#DCE5F0] bg-white p-5 shadow-2xs">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <Wallet className="h-4 w-4 text-[#0284C7]" />
+                    Ganado hoy (100% tuyo)
+                  </div>
+                  <div className="mt-1.5 text-2xl font-extrabold">{fmt(driver?.earningsTodayMxn ?? 0)}</div>
+                </div>
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 shadow-2xs">
+                  <div className="flex items-center gap-1.5 text-xs text-emerald-800">
+                    <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                    Comisiones ahorradas
+                  </div>
+                  <div className="mt-1.5 text-2xl font-extrabold text-emerald-700">
+                    {fmt(driver?.commissionSavedMxn ?? 0)}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-[#DCE5F0] bg-white p-5 shadow-2xs">
+                  <div className="text-xs text-slate-500">Viajes cobrados CoDi®</div>
+                  <div className="mt-1.5 text-2xl font-extrabold">{driver?.tripsToday ?? 0}</div>
+                </div>
+                <div className="rounded-2xl border border-[#DCE5F0] bg-white p-5 shadow-2xs">
+                  <div className="text-xs text-slate-500">Calificación</div>
+                  <div className="mt-1.5 text-2xl font-extrabold">{driver?.rating ?? 4.9} ★</div>
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-3xl border border-[#DCE5F0] bg-white shadow-sm">
+                <div className="border-b border-[#DCE5F0] px-6 py-4">
+                  <h2 className="text-sm font-bold">
+                    Historial de cobros de {driver?.driverName || 'Carlos Mendoza'}
+                  </h2>
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {rides.map((r) => (
+                    <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-bold">{r.code}</span>
+                          <span className="text-xs font-semibold">
+                            {r.origin} → {r.destination}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          {r.categoryLabel} · Método CoDi® {r.paymentMethod.toUpperCase()}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-sm font-bold">{fmt(r.totalFareMxn)} MXN</span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            r.status === 'paid'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {r.status === 'paid' ? 'Depositado ✓' : 'En proceso'}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </RevealSection>
         )}
 
-        <LiveEngineShowcase />
-        <ProjectStorySection
-          githubRepoUrl={GITHUB_REPO_URL}
-          onOpenCodeModal={() => setLegalModal('code')}
-        />
+        <RevealSection delayMs={80}>
+          <LiveEngineShowcase />
+        </RevealSection>
+        <RevealSection delayMs={140}>
+          <ProjectStorySection
+            githubRepoUrl={GITHUB_REPO_URL}
+            onOpenCodeModal={() => setLegalModal('code')}
+          />
+        </RevealSection>
       </main>
 
-      <footer className="mt-14 border-t border-[#E6E5E0] bg-white/70 py-6">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#57534E]">
+      <footer className="border-t border-[#DCE5F0] bg-white py-7">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 text-xs text-slate-500 sm:px-10">
           <div className="space-y-1">
-            <p className="font-medium text-[#111315]">
+            <p className="font-medium text-[#0F172A]">
               Proyecto desarrollado para el <strong>Hackatón México 2026</strong> · Creado por{' '}
               <strong>Kelpie Alcalá</strong>.
             </p>
@@ -841,19 +848,11 @@ export default function App() {
               ficticios para demostración.
             </p>
           </div>
-          <div className="flex items-center gap-4 font-semibold text-[#111315]">
-            <button
-              type="button"
-              onClick={() => setLegalModal('privacy')}
-              className="cursor-pointer hover:underline"
-            >
+          <div className="flex items-center gap-4 font-semibold text-[#0F172A]">
+            <button type="button" onClick={() => setLegalModal('privacy')} className="cursor-pointer hover:underline">
               Aviso de Privacidad
             </button>
-            <button
-              type="button"
-              onClick={() => setLegalModal('howto')}
-              className="cursor-pointer hover:underline"
-            >
+            <button type="button" onClick={() => setLegalModal('howto')} className="cursor-pointer hover:underline">
               Cómo funciona
             </button>
           </div>
