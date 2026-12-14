@@ -15,7 +15,6 @@ import {
 import type { DriverSummary, RideCategory, RideRecord, RoutePreset } from '../shared/types';
 import { LegalModal } from './components/LegalModals';
 import { ProjectStorySection } from './components/ProjectStorySection';
-import { LiveEngineShowcase } from './components/LiveEngineShowcase';
 import { CompactMenu } from './components/CompactMenu';
 import { RevealSection } from './components/RevealSection';
 import { ReceiptModal } from './components/ReceiptModal';
@@ -222,23 +221,23 @@ export default function App() {
           <rect x="640" y="140" width="170" height="105" rx="14" fill="#D5EAD9" />
           <rect x="920" y="310" width="210" height="125" rx="14" fill="#D5EAD9" />
           <path
-            d="M620 445 C 700 410, 760 270, 895 240 C 985 220, 1085 195, 1175 170"
+            d="M720 420 C 800 385, 845 270, 945 240 C 1020 218, 1100 195, 1185 170"
             stroke="#0284C7"
             strokeWidth="8"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M620 445 C 700 410, 760 270, 895 240 C 985 220, 1085 195, 1175 170"
+            d="M720 420 C 800 385, 845 270, 945 240 C 1020 218, 1100 195, 1185 170"
             stroke="#38BDF8"
             strokeWidth="3.5"
             fill="none"
             className="route-flow-dash"
           />
-          <circle cx="620" cy="445" r="18" fill="#0284C7" opacity="0.25" className="beacon-ping" />
-          <circle cx="620" cy="445" r="11" fill="#0F172A" stroke="#FFFFFF" strokeWidth="4" />
-          <circle cx="1175" cy="170" r="18" fill="#10B981" opacity="0.25" className="beacon-ping" />
-          <circle cx="1175" cy="170" r="12" fill="#10B981" stroke="#FFFFFF" strokeWidth="4" />
+          <circle cx="720" cy="420" r="18" fill="#0284C7" opacity="0.25" className="beacon-ping" />
+          <circle cx="720" cy="420" r="11" fill="#0F172A" stroke="#FFFFFF" strokeWidth="4" />
+          <circle cx="1185" cy="170" r="18" fill="#10B981" opacity="0.25" className="beacon-ping" />
+          <circle cx="1185" cy="170" r="12" fill="#10B981" stroke="#FFFFFF" strokeWidth="4" />
           <rect x="845" y="205" width="132" height="32" rx="16" fill="#0F172A" />
           <text
             x="911"
@@ -321,7 +320,12 @@ export default function App() {
                   ■ {activeRoute?.destination || 'AICM Terminal 1'}
                 </span>
                 <strong className="font-mono text-[#0284C7]">
-                  {demoMode ? '$0.01 Demo' : `$${baseFare.toFixed(2)}`}
+                  ${baseFare.toFixed(2)} MXN
+                  {demoMode && (
+                    <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                      Demo $0.01
+                    </span>
+                  )}
                 </strong>
               </div>
             </div>
@@ -342,7 +346,7 @@ export default function App() {
           <div className="mt-6 inline-flex items-center gap-2.5 rounded-2xl bg-[#0F172A] px-4 py-2.5 text-xs text-white shadow-xl lg:absolute lg:right-10 lg:bottom-10 lg:mt-0">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
             <span className="font-semibold text-sky-300">UNIDADES ACTIVAS:</span>
-            <span>Nissan Versa · Placa A-842-CDX · ★ 4.96</span>
+            <span>Nissan Versa Gris · Placa R82-BKM · ★ 4.9</span>
           </div>
         </div>
       </section>
@@ -423,6 +427,7 @@ export default function App() {
                           <div className="mt-1.5 grid grid-cols-3 gap-2">
                             {(['express', 'comfort', 'xl'] as RideCategory[]).map((cat) => {
                               const price = activeRoute ? activeRoute.basePrices[cat] : 135;
+                              const catLabel = cat === 'express' ? 'Express' : cat === 'comfort' ? 'Confort' : 'XL';
                               const active = category === cat;
                               return (
                                 <button
@@ -435,10 +440,13 @@ export default function App() {
                                       : 'border-slate-200 bg-slate-50 text-[#0F172A]'
                                   }`}
                                 >
-                                  <div className="text-[11px] font-bold capitalize">{cat}</div>
-                                  <div className="mt-0.5 font-mono text-xs font-extrabold">
-                                    ${demoMode ? '0.01' : price}
-                                  </div>
+                                  <div className="text-[11px] font-bold">{catLabel}</div>
+                                  <div className="mt-0.5 font-mono text-xs font-extrabold">${price}</div>
+                                  {demoMode && (
+                                    <div className={`mt-0.5 text-[9px] font-semibold ${active ? 'text-sky-100' : 'text-amber-700'}`}>
+                                      Demo $0.01
+                                    </div>
+                                  )}
                                 </button>
                               );
                             })}
@@ -548,7 +556,7 @@ export default function App() {
                         <div className="rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-[11px] text-[#0F172A]">
                           <div className="flex justify-between">
                             <span>Tarifa + propina</span>
-                            <strong>{fmt(currentRide.fareMxn + tipMxn)} MXN</strong>
+                            <strong>{fmt(currentRide.baseFareMxn + tipMxn)} MXN</strong>
                           </div>
                           <div className="flex justify-between text-[#0369A1]">
                             <span>Comisión CoDi® (conductor 100%)</span>
@@ -626,7 +634,13 @@ export default function App() {
                         <div>
                           <h3 className="text-lg font-bold">¡Viaje pagado con CoDi®!</h3>
                           <p className="mt-0.5 text-xs text-slate-500">
-                            Confirmado ({currentRide.paidVia || 'webhook'}) · Comisión:{' '}
+                            Confirmado (
+                            {currentRide.paidVia === 'simulation'
+                              ? 'demo rápida'
+                              : currentRide.paidVia === 'polling'
+                                ? 'Banxico CoDi®'
+                                : 'Webhook pey'}
+                            ) · Comisión:{' '}
                             <strong className="text-emerald-700">$0.00 MXN</strong>
                           </p>
                         </div>
@@ -640,6 +654,7 @@ export default function App() {
                               <button
                                 key={s}
                                 type="button"
+                                aria-label={`Calificar viaje con ${s} estrellas`}
                                 onClick={() => handleRate(s)}
                                 className="cursor-pointer p-1"
                               >
@@ -658,7 +673,7 @@ export default function App() {
                         <div className="grid grid-cols-2 gap-2">
                           <a
                             href={`https://wa.me/?text=${encodeURIComponent(
-                              `Recibo ViajeYa (${currentRide.routeLabel}): $${currentRide.chargedAmountMxn.toFixed(2)} MXN pagados con CoDi® ($0 comisión) · Folio ${currentRide.code}`
+                              `Recibo ViajeYa (${currentRide.origin} → ${currentRide.destination}): ${fmt(currentRide.totalFareMxn)} MXN pagados con CoDi® ($0 comisión)${currentRide.isDemo ? ' [Modo Demo $0.01 MXN]' : ''} · Folio ${currentRide.code}`
                             )}`}
                             target="_blank"
                             rel="noreferrer"
@@ -836,10 +851,6 @@ export default function App() {
             </div>
           </RevealSection>
         )}
-
-        <RevealSection delayMs={80}>
-          <LiveEngineShowcase />
-        </RevealSection>
         <RevealSection delayMs={140}>
           <ProjectStorySection
             githubRepoUrl={GITHUB_REPO_URL}
@@ -886,17 +897,23 @@ export default function App() {
           accentColor="#0284C7"
           badgeText="VIAJE PAGADO CODI® · $0.00 COMISIÓN"
           title="Recibo de ViajeYa"
-          subtitle={currentRide.routeLabel}
+          subtitle={`${currentRide.origin} → ${currentRide.destination}`}
           folio={currentRide.code}
           rows={[
             { label: 'Conductor', value: currentRide.driverName, bold: true },
             { label: 'Vehículo', value: `${currentRide.carLabel} · ${currentRide.plate}` },
             { label: 'Categoría', value: currentRide.categoryLabel },
+            { label: 'Tarifa base', value: `${fmt(currentRide.baseFareMxn)} MXN` },
             { label: 'Propina', value: `${fmt(currentRide.tipMxn)} MXN` },
             { label: 'Comisión bancaria', value: '$0.00 MXN' },
           ]}
-          totalLabel="Total pagado con CoDi®"
-          totalValue={`${fmt(currentRide.chargedAmountMxn)} MXN`}
+          totalLabel="Total del viaje con CoDi®"
+          totalValue={`${fmt(currentRide.totalFareMxn)} MXN`}
+          demoNote={
+            currentRide.isDemo
+              ? 'Modo Demo Jurado: cobro real enviado a Banxico CoDi® por $0.01 MXN'
+              : undefined
+          }
         />
       )}
     </div>
