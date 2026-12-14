@@ -760,7 +760,7 @@ export default function App() {
                           $0.00 comisión
                         </span>
                         <span className="text-[11px] text-emerald-800">
-                          Total: {fmt(displayedTotal)} MXN
+                          Total: {fmt(baseFare + tipMxn)} MXN{demoMode ? ' · Demo $0.01' : ''}
                         </span>
                       </div>
                     </div>
