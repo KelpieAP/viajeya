@@ -18,6 +18,7 @@ import {
 import type { DriverSummary, RideCategory, RideRecord, RoutePreset } from '../shared/types';
 import { LegalModal } from './components/LegalModals';
 import { ProjectStorySection } from './components/ProjectStorySection';
+import { LiveEngineShowcase } from './components/LiveEngineShowcase';
 
 const GITHUB_REPO_URL = 'https://github.com/KelpieAP/viajeya';
 
@@ -820,6 +821,7 @@ export default function App() {
           </div>
         )}
 
+        <LiveEngineShowcase />
         <ProjectStorySection
           githubRepoUrl={GITHUB_REPO_URL}
           onOpenCodeModal={() => setLegalModal('code')}
