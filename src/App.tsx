@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CarFront,
   CheckCircle2,
@@ -46,6 +46,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [legalModal, setLegalModal] = useState<'privacy' | 'howto' | 'code' | null>(null);
+  const autoChargedRideIdRef = useRef<string | null>(null);
 
   const switchView = (next: 'passenger' | 'driver') => {
     setView(next);
@@ -74,10 +75,10 @@ export default function App() {
 
   useEffect(() => {
     if (!currentRide || currentRide.status !== 'in_ride') return;
-    setRideProgress(15);
+    setRideProgress(20);
     const id = setInterval(() => {
-      setRideProgress((p) => (p >= 92 ? 92 : p + 8));
-    }, 650);
+      setRideProgress((p) => (p >= 100 ? 100 : Math.min(100, p + 10)));
+    }, 550);
     return () => clearInterval(id);
   }, [currentRide?.id, currentRide?.status]);
 
@@ -127,7 +128,7 @@ export default function App() {
     }
   };
 
-  const handleArriveAndCharge = async (overrideMethod?: 'qr' | 'push') => {
+  const handleArriveAndCharge = useCallback(async (overrideMethod?: 'qr' | 'push') => {
     if (!currentRide) return;
     const chosen = overrideMethod || payMethod;
     setError(null);
@@ -152,7 +153,15 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentRide, demoMode, payMethod, phoneNumber, tipMxn]);
+
+  useEffect(() => {
+    if (!currentRide || currentRide.status !== 'in_ride' || rideProgress < 100 || loading) return;
+    if (autoChargedRideIdRef.current === currentRide.id) return;
+    if (payMethod === 'push' && phoneNumber.replace(/\D/g, '').length < 10) return;
+    autoChargedRideIdRef.current = currentRide.id;
+    void handleArriveAndCharge();
+  }, [currentRide, handleArriveAndCharge, loading, payMethod, phoneNumber, rideProgress]);
 
   const handleSimulatePay = async () => {
     if (!currentRide) return;
@@ -558,7 +567,9 @@ export default function App() {
                           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0284C7] py-3.5 text-xs font-bold text-white hover:bg-[#0369A1] disabled:opacity-60"
                         >
                           <Zap className="h-4 w-4" />
-                          Llegar a destino y cobrar con CoDi®
+                          {rideProgress >= 100 && payMethod === 'push' && phoneNumber.replace(/\D/g, '').length < 10
+                            ? '100% · Ingresa celular y cobrar CoDi®'
+                            : 'Llegar ahora y cobrar con CoDi®'}
                         </button>
                       </div>
                     ) : currentRide.status === 'paying' ? (
