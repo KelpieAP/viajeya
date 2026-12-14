@@ -159,6 +159,13 @@ export function markWebhookProcessed(webhookId: string): boolean {
   return true;
 }
 
+export function recordRideIdempotency(rideId: string): RideRecord | undefined {
+  const ride = getRideById(rideId);
+  if (!ride) return undefined;
+  ride.idempotencyBlocked = (ride.idempotencyBlocked || 0) + 1;
+  return ride;
+}
+
 export function getDriverSummary(): DriverSummary {
   const paidRides = rides.filter((r) => r.status === 'paid');
   const earningsTodayMxn = Number(

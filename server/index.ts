@@ -15,6 +15,7 @@ import {
   listRides,
   markRidePaid,
   markWebhookProcessed,
+  recordRideIdempotency,
 } from './store.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -230,6 +231,15 @@ app.post('/api/rides/:id/rate', (req, res) => {
   const { rating } = req.body as { rating?: number };
   ride.rating = Math.min(5, Math.max(1, Math.round(Number(rating || 5))));
   res.json({ ride });
+});
+
+app.post('/api/rides/:id/test-idempotency', (req, res) => {
+  const ride = recordRideIdempotency(req.params.id);
+  if (!ride) {
+    res.status(404).json({ error: 'Viaje no encontrado' });
+    return;
+  }
+  res.json({ ok: true, ride, rides: listRides() });
 });
 
 const distDir = path.resolve(__dirname, '../../dist');

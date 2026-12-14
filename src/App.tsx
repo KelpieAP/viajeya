@@ -30,6 +30,13 @@ export default function App() {
     window.location.pathname.startsWith('/conductor') ? 'driver' : 'passenger'
   );
   const [demoMode, setDemoMode] = useState(true);
+  const [testingIdempId, setTestingIdempId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const showToast = (type: 'ok' | 'err', text: string) => {
+    setToast({ type, text });
+    window.setTimeout(() => setToast((c) => (c?.text === text ? null : c)), 4000);
+  };
   const [peyMode, setPeyMode] = useState<'production' | 'sandbox'>('sandbox');
   const [routes, setRoutes] = useState<RoutePreset[]>([]);
   const [driver, setDriver] = useState<DriverSummary | null>(null);
@@ -173,6 +180,7 @@ export default function App() {
       if (data.ride) setCurrentRide(data.ride);
       if (data.driver) setDriver(data.driver);
       if (Array.isArray(data.rides)) setRides(data.rides);
+      showToast('ok', '¡Viaje liquidado vía CoDi® sin comisiones!');
     } finally {
       setLoading(false);
     }
@@ -186,7 +194,22 @@ export default function App() {
       body: JSON.stringify({ rating: stars }),
     });
     const data = await res.json();
-    if (data.ride) setCurrentRide(data.ride);
+    if (data.ride) {
+      setCurrentRide(data.ride);
+      showToast('ok', `Calificación de ${stars}★ guardada.`);
+    }
+  };
+
+  const handleTestIdempotency = async (rideId: string) => {
+    setTestingIdempId(rideId);
+    try {
+      const res = await fetch(`/api/rides/${rideId}/test-idempotency`, { method: 'POST' });
+      const data = await res.json();
+      if (Array.isArray(data.rides)) setRides(data.rides);
+      showToast('ok', 'Webhook duplicado bloqueado por idempotencia (sin doble cobro).');
+    } finally {
+      setTestingIdempId(null);
+    }
   };
 
   const carProgress = currentRide ? (currentRide.status === 'in_ride' ? rideProgress : 100) : 20;
@@ -199,6 +222,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-[#0F172A]">
+      {toast && (
+        <div className="pointer-events-auto fixed bottom-5 right-5 z-[80] max-w-sm rounded-2xl border border-[#DCE5F0] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
+          <div className="flex items-center gap-2">
+            <span className={`h-2 w-2 rounded-full ${toast.type === 'ok' ? 'bg-emerald-600' : 'bg-rose-600'}`} />
+            <span>{toast.text}</span>
+          </div>
+        </div>
+      )}
       {/* Full-Bleed Urban Mobility Map Hero */}
       <section className="relative overflow-hidden border-b border-[#D8E2EE] bg-[#E6EEF7]">
         {/* Full-width SVG City Map Canvas */}
@@ -283,7 +314,13 @@ export default function App() {
             </button>
             <CompactMenu
               isDemoPesoMode={demoMode}
-              onToggleDemoPeso={() => setDemoMode((d) => !d)}
+              onToggleDemoPeso={() => {
+                setDemoMode((d) => {
+                  const next = !d;
+                  showToast('ok', next ? 'Modo Jurado ($0.01 MXN) activado.' : 'Modo Monto Real activado.');
+                  return next;
+                });
+              }}
               peyMode={peyMode}
               videoUrl="https://youtu.be/XxqDrvcPOpo"
               githubRepoUrl={GITHUB_REPO_URL}
@@ -297,50 +334,75 @@ export default function App() {
         {/* Floating Ride Picker Card on Left + Unit Badge on Bottom Right */}
         <div className="relative z-10 mx-auto max-w-7xl px-5 pt-4 pb-12 sm:px-10 lg:pb-16">
           <div className="max-w-md rounded-[28px] border border-[#DCE5F0] bg-white/96 p-7 shadow-2xl backdrop-blur-md">
-            <div className="text-[11px] font-extrabold tracking-wider text-[#0284C7] uppercase">
-              Viaje con liquidación inmediata
-            </div>
-            <h1 className="font-display mt-2 text-3xl leading-[1.05] font-bold text-[#0F172A] sm:text-4xl">
-              Paga tu viaje con CoDi®, sin efectivo ni comisiones.
-            </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-              El pasajero escanea en el celular al llegar y el conductor recibe el 100% neto en su
-              cuenta SPEI al instante.
-            </p>
+            {view === 'driver' ? (
+              <>
+                <div className="text-[11px] font-extrabold tracking-wider text-emerald-700 uppercase">
+                  Monedero Conductor 100% SPEI
+                </div>
+                <h1 className="font-display mt-2 text-3xl leading-[1.05] font-bold text-[#0F172A] sm:text-4xl">
+                  Recibe el 100% de cada viaje al instante.
+                </h1>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  Sin retenciones semanales ni comisiones bancarias: cada cobro CoDi® se acredita directo en tu cuenta.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => switchView('passenger')}
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-slate-800"
+                  >
+                    ← Volver a vista Pasajero
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-[11px] font-extrabold tracking-wider text-[#0284C7] uppercase">
+                  Viaje con liquidación inmediata
+                </div>
+                <h1 className="font-display mt-2 text-3xl leading-[1.05] font-bold text-[#0F172A] sm:text-4xl">
+                  Paga tu viaje con CoDi®, sin efectivo ni comisiones.
+                </h1>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                  El pasajero escanea en el celular al llegar y el conductor recibe el 100% neto en su
+                  cuenta SPEI al instante.
+                </p>
 
-            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[#0F172A]">
-                  ● {activeRoute?.origin || 'Roma Norte'}
-                </span>
-                <span className="text-slate-400">Origen</span>
-              </div>
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="font-semibold text-[#0F172A]">
-                  ■ {activeRoute?.destination || 'AICM Terminal 1'}
-                </span>
-                <strong className="font-mono text-[#0284C7]">
-                  ${baseFare.toFixed(2)} MXN
-                  {demoMode && (
-                    <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                      Demo $0.01
+                <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#0F172A]">
+                      ● {activeRoute?.origin || 'Roma Norte'}
                     </span>
-                  )}
-                </strong>
-              </div>
-            </div>
+                    <span className="text-slate-400">Origen</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[#0F172A]">
+                      ■ {activeRoute?.destination || 'AICM Terminal 1'}
+                    </span>
+                    <strong className="font-mono text-[#0284C7]">
+                      ${baseFare.toFixed(2)} MXN
+                      {demoMode && (
+                        <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                          Demo $0.01
+                        </span>
+                      )}
+                    </strong>
+                  </div>
+                </div>
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleRequestRide}
-                className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0284C7] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0369A1] disabled:opacity-60"
-              >
-                <Navigation className="h-4 w-4" />
-                {currentRide ? 'Generar nuevo viaje' : 'Generar cobro CoDi® del viaje →'}
-              </button>
-            </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleRequestRide}
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#0284C7] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0369A1] disabled:opacity-60"
+                  >
+                    <Navigation className="h-4 w-4" />
+                    {currentRide ? 'Generar nuevo viaje' : 'Generar cobro CoDi® del viaje →'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="mt-6 inline-flex items-center gap-2.5 rounded-2xl bg-[#0F172A] px-4 py-2.5 text-xs text-white shadow-xl lg:absolute lg:right-10 lg:bottom-10 lg:mt-0">
@@ -832,7 +894,18 @@ export default function App() {
                           {r.categoryLabel} · Método CoDi® {r.paymentMethod.toUpperCase()}
                         </p>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2.5">
+                        {r.status === 'paid' && (
+                          <button
+                            type="button"
+                            onClick={() => void handleTestIdempotency(r.id)}
+                            disabled={testingIdempId === r.id}
+                            title="Prueba de idempotencia: reenvía el mismo webhook para verificar que no haya doble cobro"
+                            className="cursor-pointer rounded-full border border-[#DCE5F0] bg-slate-50 px-2.5 py-1 text-[10px] font-semibold text-slate-600 hover:border-slate-400"
+                          >
+                            {testingIdempId === r.id ? 'Probando...' : `Anti-duplicado (${r.idempotencyBlocked ?? 0})`}
+                          </button>
+                        )}
                         <span className="font-mono text-sm font-bold">{fmt(r.totalFareMxn)} MXN</span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${

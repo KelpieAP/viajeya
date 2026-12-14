@@ -36,6 +36,7 @@ export interface RideRecord {
   paidVia?: 'webhook' | 'polling' | 'simulation';
   isDemo: boolean;
   rating?: number;
+  idempotencyBlocked?: number;
   createdAt: number;
   paidAt?: number;
 }
