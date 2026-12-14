@@ -18,6 +18,7 @@ import { ProjectStorySection } from './components/ProjectStorySection';
 import { LiveEngineShowcase } from './components/LiveEngineShowcase';
 import { CompactMenu } from './components/CompactMenu';
 import { RevealSection } from './components/RevealSection';
+import { ReceiptModal } from './components/ReceiptModal';
 
 const GITHUB_REPO_URL = 'https://github.com/KelpieAP/viajeya';
 
@@ -46,6 +47,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [legalModal, setLegalModal] = useState<'privacy' | 'howto' | 'code' | null>(null);
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
   const autoChargedRideIdRef = useRef<string | null>(null);
 
   const switchView = (next: 'passenger' | 'driver') => {
@@ -666,7 +668,7 @@ export default function App() {
                           </a>
                           <button
                             type="button"
-                            onClick={() => window.print()}
+                            onClick={() => setShowReceiptModal(true)}
                             className="cursor-pointer rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold"
                           >
                             Imprimir recibo
@@ -875,6 +877,26 @@ export default function App() {
           mode={legalModal}
           githubRepoUrl={GITHUB_REPO_URL}
           onClose={() => setLegalModal(null)}
+        />
+      )}
+
+      {showReceiptModal && currentRide && (
+        <ReceiptModal
+          onClose={() => setShowReceiptModal(false)}
+          accentColor="#0284C7"
+          badgeText="VIAJE PAGADO CODI® · $0.00 COMISIÓN"
+          title="Recibo de ViajeYa"
+          subtitle={currentRide.routeLabel}
+          folio={currentRide.code}
+          rows={[
+            { label: 'Conductor', value: currentRide.driverName, bold: true },
+            { label: 'Vehículo', value: `${currentRide.carLabel} · ${currentRide.plate}` },
+            { label: 'Categoría', value: currentRide.categoryLabel },
+            { label: 'Propina', value: `${fmt(currentRide.tipMxn)} MXN` },
+            { label: 'Comisión bancaria', value: '$0.00 MXN' },
+          ]}
+          totalLabel="Total pagado con CoDi®"
+          totalValue={`${fmt(currentRide.chargedAmountMxn)} MXN`}
         />
       )}
     </div>
