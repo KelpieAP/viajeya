@@ -1,5 +1,7 @@
 # ViajeYa
 
+[![CI](https://github.com/KelpieAP/viajeya/actions/workflows/ci.yml/badge.svg)](https://github.com/KelpieAP/viajeya/actions/workflows/ci.yml)
+
 Demo interactiva de **movilidad estilo DiDi / Uber con pago CoDi® integrado** vía **pey** a **$0.00 de comisión bancaria**.
 
 - **Demo en vivo:** https://viajeya.onrender.com
