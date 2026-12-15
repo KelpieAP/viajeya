@@ -122,6 +122,7 @@ app.post('/api/rides', (req, res) => {
     category: cat,
     baseFareMxn: baseFare,
     paymentMethod: paymentMethod === 'push' ? 'push' : 'qr',
+    peyMode: pey.isProduction ? 'production' : 'sandbox',
     isDemo: Boolean(demoMode),
   });
 

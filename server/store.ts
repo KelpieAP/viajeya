@@ -100,6 +100,7 @@ export function createRide(opts: {
   category: RideCategory;
   baseFareMxn: number;
   paymentMethod: 'qr' | 'push';
+  peyMode?: 'production' | 'sandbox';
   isDemo: boolean;
 }): RideRecord {
   const code = `VJ-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -121,7 +122,7 @@ export function createRide(opts: {
     chargedAmountMxn: opts.isDemo ? 0.01 : opts.baseFareMxn,
     status: 'in_ride',
     paymentMethod: opts.paymentMethod,
-    peyMode: 'sandbox',
+    peyMode: opts.peyMode ?? 'sandbox',
     isDemo: opts.isDemo,
     createdAt: Date.now(),
   };
