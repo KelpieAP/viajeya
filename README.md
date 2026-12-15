@@ -26,6 +26,23 @@ Demo interactiva de **movilidad estilo DiDi / Uber con pago CoDi® integrado** v
 - **Cobros reales a `$0.01 MXN`:** modo jurado activo en producción para validar con cualquier app bancaria de México.
 <!-- HACKATON-CRITERIA-END -->
 
+<!-- HACKATON-COMPARISON-START -->
+## Comparativa directa vs. alternativas actuales en México
+
+| Dimensión | **ViajeYa (CoDi® + pey)** | Tarjeta en app de movilidad | Efectivo en ruta |
+| :--- | :--- | :--- | :--- |
+| **Ingreso neto al conductor** | **`100% neto` al instante en monedero SPEI** | Descuento de comisión de procesamiento | 100%, pero requiere traer cambio |
+| **Comisión de cobro digital** | **`$0.00 MXN` (0%)** | Comisión bancaria / pasarela por viaje | `$0.00` (sin trazabilidad ni seguridad) |
+| **Experiencia de pago** | **QR/Push CoDi® en navegador** sin instalar nada | Requiere registrar tarjeta en la app | Riesgo de asaltos y falta de cambio |
+| **Control del chofer** | **Vista `/conductor` en vivo** con filtros y SPEI | Liquidación diferida por corte semanal | Registro manual |
+
+## Evidencia técnica verificada en producción
+
+- **Cobro real a `$0.01 MXN`:** validado en entorno productivo de `pey` con avance automático del trayecto y escaneo real en app bancaria.
+- **Seguridad e idempotencia:** webhook `standardwebhooks` HMAC-SHA256 verificado + protección anti-duplicados para no acreditar dos veces el mismo viaje.
+- **Calidad comprobable:** pruebas unitarias automatizadas (`node --test server/__tests__/api.test.mjs`) y demo web en vivo con `0` errores de consola.
+<!-- HACKATON-COMPARISON-END -->
+
 
 > **Por qué nace:** En aplicaciones de movilidad, las comisiones de tarjeta (3.6% + \$3.00 MXN) reducen el margen de cada viaje y el efectivo genera problemas de cambio y seguridad. ViajeYa integra CoDi® Push y QR directo al finalizar el viaje para que el conductor reciba el **100% neto** en su cuenta SPEI al instante.
 
