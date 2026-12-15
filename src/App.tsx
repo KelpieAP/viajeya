@@ -31,6 +31,7 @@ export default function App() {
   );
   const [demoMode, setDemoMode] = useState(true);
   const [testingIdempId, setTestingIdempId] = useState<string | null>(null);
+  const [driverFilter, setDriverFilter] = useState<'all' | 'live' | 'demo'>('all');
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const showToast = (type: 'ok' | 'err', text: string) => {
@@ -223,7 +224,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-[#0F172A]">
       {toast && (
-        <div className="pointer-events-auto fixed bottom-5 right-5 z-[80] max-w-sm rounded-2xl border border-[#DCE5F0] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
+        <div role="status" aria-live="polite" className="pointer-events-auto fixed bottom-5 right-5 z-[80] max-w-sm rounded-2xl border border-[#DCE5F0] bg-white px-4 py-3 text-xs font-semibold shadow-xl">
           <div className="flex items-center gap-2">
             <span className={`h-2 w-2 rounded-full ${toast.type === 'ok' ? 'bg-emerald-600' : 'bg-rose-600'}`} />
             <span>{toast.text}</span>
@@ -875,13 +876,43 @@ export default function App() {
               </div>
 
               <div className="overflow-hidden rounded-3xl border border-[#DCE5F0] bg-white shadow-sm">
-                <div className="border-b border-[#DCE5F0] px-6 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DCE5F0] px-6 py-4">
                   <h2 className="text-sm font-bold">
                     Historial de cobros de {driver?.driverName || 'Carlos Mendoza'}
                   </h2>
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+                    {(
+                      [
+                        ['all', 'Todos'],
+                        ['live', 'CoDi® en vivo'],
+                        ['demo', 'Demo rápida'],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setDriverFilter(key)}
+                        className={`cursor-pointer rounded-full px-2.5 py-1 transition ${
+                          driverFilter === key
+                            ? 'bg-[#0F172A] text-white'
+                            : 'border border-[#DCE5F0] bg-slate-50 text-slate-600 hover:border-slate-400'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div className="divide-y divide-slate-100">
-                  {rides.map((r) => (
+                  {rides
+                    .filter((r) =>
+                      driverFilter === 'all'
+                        ? true
+                        : driverFilter === 'demo'
+                          ? r.paidVia === 'simulation'
+                          : r.paidVia !== 'simulation'
+                    )
+                    .map((r) => (
                     <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
                       <div>
                         <div className="flex items-center gap-2">
