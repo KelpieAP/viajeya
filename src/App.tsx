@@ -575,8 +575,8 @@ export default function App() {
                         </div>
 
                         <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                          <MapPin className="h-3.5 w-3.5 text-[#0284C7]" />
-                          <span className="truncate font-medium text-[#0F172A]">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0284C7]" />
+                          <span className="font-medium leading-tight text-[#0F172A]">
                             {currentRide.destination}
                           </span>
                         </div>
