@@ -5,6 +5,28 @@ Demo interactiva de **movilidad estilo DiDi / Uber con pago CoDi® integrado** v
 - **Demo en vivo:** https://viajeya.onrender.com
 - **Video Demo (YouTube):** https://youtu.be/XxqDrvcPOpo
 
+<!-- HACKATON-CRITERIA-START -->
+## Guía rápida para el Jurado (5 Criterios Oficiales · Hackatón México 2026)
+
+> Cada fila enlaza al segundo exacto del video demo (`1:00`) y al archivo de código en este repositorio:
+
+| Criterio Oficial (Peso) | Segundo en Video | Qué demuestra | Evidencia en Código |
+| :--- | :---: | :--- | :--- |
+| **1. Uso de CoDi® y API de `pey` (30%)** | [`0:08` Generación QR](https://youtu.be/XxqDrvcPOpo?t=8) · [`0:22` Escaneo real](https://youtu.be/XxqDrvcPOpo?t=22) | Generación de QR CoDi® real en producción + escaneo en app bancaria | [server/peyClient.ts](server/peyClient.ts) |
+| **2. Impacto y relevancia (25%)** | [`0:00` Problema](https://youtu.be/XxqDrvcPOpo?t=0) · [`0:32` Ahorro 4.06%](https://youtu.be/XxqDrvcPOpo?t=32) | Conductores de movilidad urbana reciben el 100% neto del viaje al instante sin efectivo ni comisiones | [README.md](README.md) |
+| **3. Experiencia y diseño (15%)** | [`0:08` Flujo UX](https://youtu.be/XxqDrvcPOpo?t=8) | Flujo pasajero estilo DiDi/Uber con mapa en progreso automático + vista `/conductor` con filtros | [src/App.tsx](src/App.tsx) |
+| **4. Ejecución técnica (15%)** | [`0:32` Webhook e Idempotencia](https://youtu.be/XxqDrvcPOpo?t=32) | Webhook HMAC-SHA256, idempotencia anti-duplicados, monedero SPEI y pruebas automatizadas | [server/index.ts](server/index.ts) · [server/store.ts](server/store.ts) · [Pruebas automatizadas](server/__tests__/api.test.mjs) |
+| **5. Originalidad (15%)** | [`0:00` Propuesta](https://youtu.be/XxqDrvcPOpo?t=0) · [`0:44` Ventajas](https://youtu.be/XxqDrvcPOpo?t=44) | Lleva CoDi® nativo al checkout de apps de movilidad con liquidación directa al chofer | [src/App.tsx](src/App.tsx) |
+
+## Ventajas clave frente a otras propuestas
+
+- **Demo web en 1 clic (sin descargas ni APKs):** funciona directo en cualquier navegador móvil o de escritorio sin instalar apps.
+- **Código 100% abierto y auditable:** frontend + backend completos en GitHub con pruebas automatizadas (`node --test`).
+- **Uso multi-endpoint real de `pey`:** `POST /codi/qr` + `POST /codi/pn` (Push) + Standard Webhooks HMAC-SHA256.
+- **Cobros reales a `$0.01 MXN`:** modo jurado activo en producción para validar con cualquier app bancaria de México.
+<!-- HACKATON-CRITERIA-END -->
+
+
 > **Por qué nace:** En aplicaciones de movilidad, las comisiones de tarjeta (3.6% + \$3.00 MXN) reducen el margen de cada viaje y el efectivo genera problemas de cambio y seguridad. ViajeYa integra CoDi® Push y QR directo al finalizar el viaje para que el conductor reciba el **100% neto** en su cuenta SPEI al instante.
 
 ## Para el Jurado (Verificación en 30 segundos)
